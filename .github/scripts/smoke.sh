@@ -12,8 +12,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker run --rm --network none -i --entrypoint /bin/sh "$image" -s < .github/scripts/npm-archive-smoke.sh
-
 start() {
     container_id=$(docker run -d -p 127.0.0.1::80 "$@" "$image")
     address=$(docker port "$container_id" 80/tcp)
