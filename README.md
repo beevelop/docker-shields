@@ -54,6 +54,12 @@ bash .github/scripts/smoke.sh shields:local
 
 The GitHub Actions workflow verifies both architectures and the Compose stack on pull requests. Default-branch builds and `v*.*.*` release tags publish `beevelop/shields` only on trusted refs after validation. Publishing uses the repository's `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` Actions secrets.
 
+## First versioned release
+
+The planned `v2026.12.1` release uses the Shields `server-2026-08-21` snapshot with Node.js 24.23.0 and the Alpine 3.24 musl fix for CVE-2026-107891. It includes the non-root port 80 server, legacy `INFOSITE` compatibility, and the optional Varnish deployment described above. [Node.js release notes](https://nodejs.org/en/blog/release/v24.23.0) · [Alpine security database](https://secdb.alpinelinux.org/v3.24/main.json)
+
+After merging this change, tag the verified `master` commit as `v2026.12.1`. The release-tag workflow publishes the versioned image for amd64 and arm64 alongside `latest`.
+
 ## All Docker images
 
 | Badge | Docker Hub | Build Status | Published | Release / Tag | License |
