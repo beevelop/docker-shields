@@ -7,6 +7,7 @@ container_id=
 cleanup() {
     if [[ -n "$container_id" ]]; then
         docker rm -f "$container_id" >/dev/null
+        container_id=
     fi
 }
 trap cleanup EXIT
@@ -14,8 +15,8 @@ trap cleanup EXIT
 start() {
     container_id=$(docker run -d -p 127.0.0.1::80 "$@" "$image")
     address=$(docker port "$container_id" 80/tcp)
-    if ! svg=$(curl --fail --silent --show-error --retry 12 --retry-connrefused \
-        --retry-delay 1 --max-time 4 "http://$address/badge/smoke-passing-brightgreen.svg"); then
+    if ! svg=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
+        --retry-delay 1 --retry-max-time 25 --max-time 4 "http://$address/badge/smoke-passing-brightgreen.svg"); then
         docker logs "$container_id" >&2
         return 1
     fi

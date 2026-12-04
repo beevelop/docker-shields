@@ -48,8 +48,8 @@ jobs:
         if: matrix.platform == 'amd64'
         run: |
           docker compose up --wait
-          curl --fail --silent --show-error --retry 12 --retry-connrefused \
-            --retry-delay 1 --max-time 4 \
+          curl --fail --silent --show-error --retry 12 --retry-all-errors \
+            --retry-delay 1 --retry-max-time 25 --max-time 4 \
             'http://127.0.0.1:8080/badge/compose-passing-brightgreen.svg' \
             --output /tmp/shields-compose.svg
           grep -q 'compose: passing' /tmp/shields-compose.svg
