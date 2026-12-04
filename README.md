@@ -56,7 +56,7 @@ The GitHub Actions workflow verifies both architectures and the Compose stack on
 
 ## First versioned release
 
-The planned `v2026.12.1` release uses the Shields `server-2026-08-21` snapshot with Node.js 24.23.0 and security updates for Alpine 3.24 musl, BusyBox, OpenSSL, and zlib. It includes the non-root port 80 server, legacy `INFOSITE` compatibility, and the optional Varnish deployment described above. [Node.js release notes](https://nodejs.org/en/blog/release/v24.23.0) · [Alpine security database](https://secdb.alpinelinux.org/v3.24/main.json)
+The planned `v2026.12.1` release uses the Shields `server-2026-08-21` snapshot with Node.js 24.23.0 and security updates for Alpine 3.24 musl, BusyBox, OpenSSL, and zlib. The bundled npm and the app’s node-gyp use tar 8.1.2. The release includes the non-root port 80 server, legacy `INFOSITE` compatibility, and the optional Varnish deployment described above. [Node.js release notes](https://nodejs.org/en/blog/release/v24.23.0) · [Alpine security database](https://secdb.alpinelinux.org/v3.24/main.json) · [Tar 8 migration guide](https://github.com/isaacs/node-tar/blob/v8.1.2/README.md#migration-from-version-7)
 
 After merging this change, tag the verified `master` commit as `v2026.12.1`. The release-tag workflow publishes the versioned image for amd64 and arm64 alongside `latest`.
 
