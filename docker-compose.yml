@@ -11,7 +11,8 @@ services:
     depends_on:
       - shields
     environment:
-      VARNISH_BACKEND_HOST: http://shields:80/
+      # Varnish appends the requested path to this URL.
+      VARNISH_BACKEND_HOST: http://shields:80
       VIRTUAL_HOST: ${VIRTUAL_HOST:-}
     ports:
       - "${SHIELDS_BIND_ADDR:-127.0.0.1}:${SHIELDS_HOST_PORT:-8080}:80"

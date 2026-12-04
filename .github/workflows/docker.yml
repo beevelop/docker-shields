@@ -52,7 +52,10 @@ jobs:
             --retry-delay 1 --retry-max-time 25 --max-time 4 \
             'http://127.0.0.1:8080/badge/compose-passing-brightgreen.svg' \
             --output /tmp/shields-compose.svg
-          grep -q 'compose: passing' /tmp/shields-compose.svg
+          if ! grep -q 'compose: passing' /tmp/shields-compose.svg; then
+            cat /tmp/shields-compose.svg
+            exit 1
+          fi
         env:
           SHIELDS_HOST_PORT: 8080
       - name: Remove Compose test containers
