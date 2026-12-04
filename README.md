@@ -1,5 +1,12 @@
-[![Docker Image workflow](https://img.shields.io/github/actions/workflow/status/beevelop/docker-shields/docker.yml?branch=master)](https://github.com/beevelop/docker-shields/actions/workflows/docker.yml)
-[![Docker Hub pulls](https://img.shields.io/docker/pulls/beevelop/shields)](https://hub.docker.com/r/beevelop/shields)
+![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/beevelop/docker-shields/docker.yml?style=for-the-badge)
+![Docker Pulls](https://img.shields.io/docker/pulls/beevelop/shields.svg?style=for-the-badge)
+![Docker Stars](https://img.shields.io/docker/stars/beevelop/shields?style=for-the-badge)
+![Docker Image Size (tag)](https://img.shields.io/docker/image-size/beevelop/shields/latest?style=for-the-badge)
+[![Shields upstream license](https://img.shields.io/github/license/badges/shields?style=for-the-badge&label=upstream%20license)](https://github.com/badges/shields/blob/master/LICENSE-APACHE)
+[![Docker Hub tag](https://img.shields.io/badge/image%20tag-latest-blue?style=for-the-badge)](https://hub.docker.com/r/beevelop/shields/tags?name=latest)
+[![Docker Hub last push](https://img.shields.io/docker/last-updated/beevelop/shields?style=for-the-badge&label=image%20pushed)](https://hub.docker.com/r/beevelop/shields/tags)
+![CalVer](https://img.shields.io/badge/CalVer-YYYY.MM.MICRO-22bfda.svg?style=for-the-badge)
+[![Beevelop](https://img.shields.io/badge/-%20Made%20with%20%F0%9F%8D%AF%20by%20%F0%9F%90%9Dvelop-blue.svg?style=for-the-badge)](https://beevelop.com)
 
 # Shields.io in Docker
 
