@@ -1,13 +1,23 @@
-shields:
-  image: beevelop/shields
-  environment:
-    INFOSITE: http://shields.example.com
-  restart: always
+services:
+  shields:
+    build: .
+    env_file:
+      - path: ./shields.env
+        required: false
+    restart: unless-stopped
 
-varnish:
-  image: beevelop/varnish
-  environment:
-    VIRTUAL_HOST: shields.example.com
-  links:
-    - "shields:backend"
-  restart: always
+  varnish:
+    image: varnish:9.1.0@sha256:a1bcb3c09d4f7e8496ee42c342b8bbe8395c3631256c41e5856676a9e7f3bdff
+    depends_on:
+      - shields
+    environment:
+      # Varnish appends the requested path to this URL.
+      VARNISH_BACKEND_HOST: http://shields:80
+      VIRTUAL_HOST: ${VIRTUAL_HOST:-}
+    ports:
+      - "${SHIELDS_BIND_ADDR:-127.0.0.1}:${SHIELDS_HOST_PORT:-8080}:80"
+    tmpfs:
+      - /var/lib/varnish/varnishd:exec
+    ulimits:
+      memlock: -1
+    restart: unless-stopped
