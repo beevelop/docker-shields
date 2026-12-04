@@ -1,19 +1,13 @@
-FROM beevelop/nodejs-python
+FROM ghcr.io/badges/shields:server-2026-08-21@sha256:634ab7ab0bdda6bd1b568f77d17b98ad16c32d62b30255de85748e497ab554fa
 
-MAINTAINER Maik Hummel <m@ikhummel.com>
+LABEL org.opencontainers.image.title="Beevelop Shields" \
+      org.opencontainers.image.description="Self-hosted Shields.io badge server" \
+      org.opencontainers.image.source="https://github.com/beevelop/docker-shields"
 
-WORKDIR /opt
+ENV INFOSITE=http://shields.io
 
-ENV GH_CLIENT_ID=null \
-    GH_CLIENT_SECRET=null \
-    INFOSITE="http://shields.io"
+COPY --chmod=0755 start-shields.sh /usr/local/bin/start-shields
 
-RUN apt-get update && apt-get install -y pkg-config libcairo2-dev git gettext imagemagick && \
-    git clone https://github.com/badges/shields && cd shields && \
-    npm i
+USER node
 
-COPY secret.tpl.json ./shields/
-
-CMD envsubst < shields/secret.tpl.json > shields/secret.json && node shields/server.js
-
-EXPOSE 80
+CMD ["/usr/local/bin/start-shields"]

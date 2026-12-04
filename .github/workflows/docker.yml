@@ -1,0 +1,101 @@
+name: Docker Image
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: beevelop/shields
+
+jobs:
+  validate:
+    name: Validate (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: amd64
+            runner: ubuntu-24.04
+          - platform: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check Dockerfile and Compose configuration
+        run: |
+          docker buildx build --check .
+          docker compose config --quiet
+      - name: Build and verify Shields
+        run: |
+          docker build --tag shields:test .
+          bash .github/scripts/smoke.sh shields:test
+      - name: Verify the Varnish Compose stack
+        if: matrix.platform == 'amd64'
+        run: |
+          docker compose up --wait
+          curl --fail --silent --show-error --retry 12 --retry-connrefused \
+            --retry-delay 1 --max-time 4 \
+            'http://127.0.0.1:8080/badge/compose-passing-brightgreen.svg' \
+            --output /tmp/shields-compose.svg
+          grep -q 'compose: passing' /tmp/shields-compose.svg
+        env:
+          SHIELDS_HOST_PORT: 8080
+      - name: Remove Compose test containers
+        if: always() && matrix.platform == 'amd64'
+        run: docker compose down
+
+  publish:
+    needs: validate
+    if: >-
+      github.repository == 'beevelop/docker-shields' &&
+      github.actor != 'dependabot[bot]' &&
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/master' ||
+       (github.event_name == 'push' && github.ref_type == 'tag'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Generate labels and tags
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
+            type=ref,event=tag
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Publish image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=min
+          sbom: true
