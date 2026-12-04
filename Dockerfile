@@ -11,8 +11,8 @@ LABEL org.opencontainers.image.title="Beevelop Shields" \
 ENV INFOSITE=http://shields.io \
     NODE_VERSION=24.23.0
 
-# Alpine 3.24 fixes CVE-2026-107891 in musl 1.2.6-r3.
-RUN apk add --no-cache --upgrade 'musl>=1.2.6-r3' 'musl-utils>=1.2.6-r3'
+# Apply the runtime package fixes from the image's Alpine 3.24 repositories.
+RUN apk upgrade --no-cache
 
 COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 COPY --chmod=0755 start-shields.sh /usr/local/bin/start-shields

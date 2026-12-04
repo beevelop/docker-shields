@@ -36,8 +36,12 @@ docker exec "$container_id" sh -ec '
     node_version=$(node --version)
     printf "Node.js: %s (%s)\n" "$node_version" "$(node -p process.arch)"
     test "$node_version" = "v$NODE_VERSION"
-    apk info -e "musl>=1.2.6-r3" "musl-utils>=1.2.6-r3"
-    apk list -I musl musl-utils
+    test "$(cut -d. -f1,2 /etc/alpine-release)" = 3.24
+    apk info -e \
+        "busybox>=1.37.0-r32" "busybox-binsh>=1.37.0-r32" "ssl_client>=1.37.0-r32" \
+        "libcrypto3>=3.5.10-r0" "libssl3>=3.5.10-r0" "zlib>=1.4-r0" \
+        "musl>=1.2.6-r3" "musl-utils>=1.2.6-r3"
+    apk list -I busybox busybox-binsh ssl_client libcrypto3 libssl3 zlib musl musl-utils
 '
 docker exec "$container_id" node --input-type=module --eval '
     import assert from "node:assert/strict"
