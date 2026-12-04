@@ -26,17 +26,40 @@ start() {
 
 check_redirect() {
     test "$(curl --silent --show-error --max-time 4 --output /dev/null \
-        --write-out '%{http_code} %{redirect_url}' "http://$address/")" = "302 $1"
+        --write-out '%{http_code} %{redirect_url}' "http://$address$1")" = "$2"
 }
 
 start
-check_redirect http://shields.io/
-test "$(docker exec "$container_id" id -u)" != 0
+check_redirect / '302 http://shields.io/'
+docker exec "$container_id" sh -ec '
+    test "$(id -u)" != 0
+    node_version=$(node --version)
+    printf "Node.js: %s (%s)\n" "$node_version" "$(node -p process.arch)"
+    test "$node_version" = "v$NODE_VERSION"
+    test "$(cut -d. -f1,2 /etc/alpine-release)" = 3.24
+    apk info -e \
+        "busybox>=1.37.0-r32" "busybox-binsh>=1.37.0-r32" "ssl_client>=1.37.0-r32" \
+        "libcrypto3>=3.5.10-r0" "libssl3>=3.5.10-r0" "zlib>=1.4-r0" \
+        "musl>=1.2.6-r3" "musl-utils>=1.2.6-r3"
+    apk list -I busybox busybox-binsh ssl_client libcrypto3 libssl3 zlib musl musl-utils
+'
+docker exec "$container_id" node --input-type=module --eval '
+    import assert from "node:assert/strict"
+    const response = await fetch(
+        "http://127.0.0.1/static/v1.json?label=release&message=passing&color=blue",
+        { signal: AbortSignal.timeout(4000) },
+    )
+    assert.equal(response.status, 200)
+    const { label, message, color } = await response.json()
+    assert.deepEqual({ label, message, color }, { label: "release", message: "passing", color: "blue" })
+'
 cleanup
 
 start --env INFOSITE=https://example.com/compat --env GH_CLIENT_ID=null --env GH_CLIENT_SECRET=null
-check_redirect https://example.com/compat
+check_redirect / '302 https://example.com/compat'
 cleanup
 
-start --env INFOSITE=https://example.com/compat --env REDIRECT_URI=https://example.com/upstream
-check_redirect https://example.com/upstream
+start --env INFOSITE=https://example.com/compat --env REDIRECT_URI=https://example.com/upstream \
+    --env RASTER_URL=https://raster.example.com
+check_redirect / '302 https://example.com/upstream'
+check_redirect /badge/smoke-passing-brightgreen.png '301 https://raster.example.com/badge/smoke-passing-brightgreen.png'

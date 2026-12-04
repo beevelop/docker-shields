@@ -52,7 +52,9 @@ docker build -t shields:local .
 bash .github/scripts/smoke.sh shields:local
 ```
 
-The GitHub Actions workflow verifies both architectures and the Compose stack on pull requests. Default-branch builds and `v*.*.*` release tags publish `beevelop/shields` only on trusted refs after validation. Publishing uses the repository's `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` Actions secrets.
+GitHub Actions verifies both architectures and the Compose stack on pull requests. Default-branch builds publish `beevelop/shields:latest` after validation.
+
+For a versioned release, push a Git tag in the CalVer format `vYYYY.MM.MICRO`, such as `v2026.12.1`. Start at `1` for the first release of the month and increment `MICRO` for each additional release that month. The workflow publishes the same tag on Docker Hub for `linux/amd64` and `linux/arm64`. Publishing uses the repository's `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` Actions secrets.
 
 ## All Docker images
 
