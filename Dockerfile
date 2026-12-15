@@ -9,7 +9,7 @@ LABEL org.opencontainers.image.title="Beevelop Shields" \
 
 # Keep NODE_VERSION in sync with the runtime image tag above.
 ENV INFOSITE=http://shields.io \
-    NODE_VERSION=24.23.0
+    NODE_VERSION=24.24.0
 
 # Apply the runtime package fixes from the image's Alpine 3.24 repositories.
 RUN apk upgrade --no-cache
