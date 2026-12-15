@@ -2,6 +2,11 @@
 set -euo pipefail
 
 image=$1
+expected_node=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)-.* AS node-runtime$/\1/p' Dockerfile)
+if [[ -z "$expected_node" ]]; then
+    echo "Cannot determine Node.js version from the Dockerfile runtime tag" >&2
+    exit 1
+fi
 container_id=
 
 cleanup() {
@@ -31,11 +36,15 @@ check_redirect() {
 
 start
 check_redirect / '302 http://shields.io/'
-docker exec "$container_id" sh -ec '
+docker exec -e EXPECTED_NODE="$expected_node" "$container_id" sh -ec '
     test "$(id -u)" != 0
     node_version=$(node --version)
     printf "Node.js: %s (%s)\n" "$node_version" "$(node -p process.arch)"
-    test "$node_version" = "v$NODE_VERSION"
+    if [ "$node_version" != "v$EXPECTED_NODE" ]; then
+        echo "Expected Node.js v$EXPECTED_NODE from Dockerfile, found $node_version" >&2
+        exit 1
+    fi
+    tr "\\000" "\\n" < /proc/1/environ | grep -Fx "NODE_VERSION=$EXPECTED_NODE"
     test "$(cut -d. -f1,2 /etc/alpine-release)" = 3.24
     apk info -e \
         "busybox>=1.37.0-r32" "busybox-binsh>=1.37.0-r32" "ssl_client>=1.37.0-r32" \

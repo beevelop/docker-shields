@@ -7,9 +7,9 @@ LABEL org.opencontainers.image.title="Beevelop Shields" \
       org.opencontainers.image.description="Self-hosted Shields.io badge server" \
       org.opencontainers.image.source="https://github.com/beevelop/docker-shields"
 
-# Keep NODE_VERSION in sync with the runtime image tag above.
+# Clear the upstream version. start-shields sets it from the copied binary.
 ENV INFOSITE=http://shields.io \
-    NODE_VERSION=24.24.0
+    NODE_VERSION=""
 
 # Apply the runtime package fixes from the image's Alpine 3.24 repositories.
 RUN apk upgrade --no-cache

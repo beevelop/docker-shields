@@ -14,4 +14,7 @@ if [ "${GH_CLIENT_SECRET:-}" = null ]; then
     unset GH_CLIENT_SECRET
 fi
 
+NODE_VERSION=$(node --version)
+export NODE_VERSION="${NODE_VERSION#v}"
+
 exec node server "$@"
