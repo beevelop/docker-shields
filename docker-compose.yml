@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
 
   varnish:
-    image: varnish:9.1.0@sha256:a1bcb3c09d4f7e8496ee42c342b8bbe8395c3631256c41e5856676a9e7f3bdff
+    image: varnish:9.1.1-1@sha256:cc731e4a88c4b6771c2d88983965ed766c24bc4fa2e78d3160b70dd76b9e628f
     depends_on:
       - shields
     environment:
