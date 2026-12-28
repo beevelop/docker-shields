@@ -54,6 +54,11 @@ docker exec -e EXPECTED_NODE="$expected_node" "$container_id" sh -ec '
 '
 docker exec "$container_id" node --input-type=module --eval '
     import assert from "node:assert/strict"
+    const { createRequire } = await import("node:module")
+    const require = createRequire(import.meta.url)
+    const result = require("cross-spawn").sync(process.execPath, ["--version"])
+    assert.equal(result.status, 0)
+    assert.equal(result.stdout.toString().trim(), process.version)
     const response = await fetch(
         "http://127.0.0.1/static/v1.json?label=release&message=passing&color=blue",
         { signal: AbortSignal.timeout(4000) },
